@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Sign in · PropGenie Usage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%233b82f6'/></svg>" />
+</head>
+<body class="login-page">
+  <form class="login-card" id="login" autocomplete="on">
+    <div class="brand"><span class="brand-mark"></span>PropGenie Usage</div>
+    <p class="login-sub">Sign in to view customer usage.</p>
+    <label>Username<input name="username" id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required /></label>
+    <label>Password<input name="password" id="password" type="password" autocomplete="current-password" required /></label>
+    <div class="login-error" id="error" role="alert"></div>
+    <button class="btn login-btn" type="submit" id="submit">Sign in</button>
+  </form>
+  <script>
+    const next = () => { const n = new URLSearchParams(location.search).get('next') || ''; return '/' + (n.startsWith('#/') ? n : ''); };
+    fetch('/api/session').then((r) => r.json()).then((s) => { if (!s.required || s.user) location.replace(next()); }).catch(() => {});
+    document.getElementById('username').focus();
+    document.getElementById('login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit'), err = document.getElementById('error');
+      btn.disabled = true; btn.textContent = 'Signing in…'; err.textContent = '';
+      try {
+        const res = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ username: e.target.username.value, password: e.target.password.value }) });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || 'Sign-in failed.');
+        location.replace(next());
+      } catch (x) {
+        err.textContent = x.message; e.target.password.value = ''; e.target.password.focus();
+        btn.disabled = false; btn.textContent = 'Sign in';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -190,3 +190,24 @@ code { font-family: var(--mono); font-size: .9em; color: #a5b4fc; }
 .wallet-kv { grid-template-columns: auto 1fr auto 1fr; margin-top: 0; }
 .wallet-kv dd { text-align: left; }
 @media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } .wallet-kv { grid-template-columns: 1fr auto; } .wallet-kv dd { text-align: right; } }
+
+/* ---------- sign-in ---------- */
+.login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+.login-card {
+  width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 28px; display: flex; flex-direction: column; gap: 14px;
+}
+.login-card .brand { padding: 0; margin: 0; }
+.login-sub { margin: -4px 0 6px; color: var(--text-2); font-size: 14px; }
+.login-card label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-2); font-weight: 500; }
+.login-card input {
+  background: var(--bg); border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px;
+  font: inherit; font-size: 14px; color: var(--text);
+}
+.login-card input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.login-error { min-height: 18px; color: #f87171; font-size: 13px; }
+.login-btn { background: var(--accent); border-color: var(--accent); padding: 10px 14px; font-size: 14px; }
+.login-btn:hover { background: #575ae6; }
+.login-btn:disabled { opacity: .7; cursor: default; }
+.signout { background: none; border: 0; padding: 0; color: var(--text-2); cursor: pointer; font: inherit; text-decoration: underline; }
+.signout:hover { color: var(--text); }

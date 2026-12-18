@@ -28,5 +28,16 @@ Known Wallet API gaps:
 - **Clients** — searchable customer list; per-customer totals, wallet & auto-renewal, usage by service (click to filter), daily chart, credit purchases, paginated usage ledger with CSV export.
 - **Settings** — data source status, credit pricing & markup, LLM token rates, services, credit packages.
 
+## Sign-in
+Live data is only served to signed-in users. The built-in login uses named users, each with their own password, stored as scrypt hashes:
+
+```bash
+npm run users -- add <username>      # prints a generated password (or pass one, 12+ chars)
+npm run users -- remove <username>
+npm run users -- env                 # JSON to paste into the DASHBOARD_USERS variable on Vercel, then redeploy
+```
+
+Sessions are signed cookies (HttpOnly, SameSite=Strict, 7 days) keyed by `SESSION_SECRET`. Removing a user, resetting their password or changing `SESSION_SECRET` signs them out immediately. Five wrong passwords lock that username from that IP for 15 minutes. Cloudflare Access (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`) takes precedence when configured. On Vercel, live data is refused when no sign-in is configured.
+
 ## Environment
-See `.env.example`. On Vercel, live data is refused until Cloudflare Access is configured (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`); every `/api` request then requires a valid Access JWT.
+See `.env.example`.

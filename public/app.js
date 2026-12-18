@@ -64,6 +64,7 @@ function rangeDates() {
 const qs = (extra = {}) => new URLSearchParams({ ...rangeDates(), ...Object.fromEntries(Object.entries(extra).filter(([, v]) => v !== '' && v != null)) }).toString();
 async function api(path, opts) {
   const res = await fetch(path, opts);
+  if (res.status === 401) { location.replace('/login.html?next=' + encodeURIComponent(location.hash || '')); throw new Error('Sign in required.'); }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error || res.statusText);
   return body;
@@ -463,7 +464,7 @@ function renderSettings() {
           ${m.live ? row('Refresh cadence', `Live, cached ${m.cacheMinutes} min`) : ''}
           ${m.live ? row('Client names loaded', m.clientNames ? int(m.clientNames) + ' shortcuts' : 'None — showing shortcuts') : ''}
           ${m.live && m.namesMapped ? row('Name overrides', int(m.namesMapped)) : ''}
-          ${row('Sign-in', m.protection === 'cloudflare' ? 'Cloudflare Access (verified on every API request)' : m.protection === 'vercel' ? 'Vercel Authentication (team members only)' : 'None')}
+          ${row('Sign-in', m.protection === 'cloudflare' ? 'Cloudflare Access (verified on every API request)' : m.protection === 'login' ? `Built-in sign-in (${m.users} user${m.users === 1 ? '' : 's'})` : m.protection === 'vercel' ? 'Vercel Authentication (team members only)' : 'None')}
         </dl>
         ${m.live ? '<p class="muted small">Data is read live from the Wallet API and cached briefly. Use <b>Refresh</b> (top bar) to pull the latest immediately.</p>'
           : '<p class="muted small">Set <code>WALLET_API_TOKEN</code> (a Wallet service or admin token) in <code>.env.local</code> locally or in Vercel → Settings → Environment Variables, then redeploy. The dashboard only ever makes read (GET) requests.</p>'}
@@ -532,7 +533,13 @@ async function loadMeta() {
   $('#data-status').innerHTML = state.meta.live
     ? `<span class="pill live">● Live · Wallet API</span><br>Updated ${esc(ago(state.meta.lastFetched))}`
     : '<span class="pill demo">Demo data</span>';
+  if (state.meta.user) $('#data-status').innerHTML += `<div class="small" style="margin-top:10px">Signed in as ${esc(state.meta.user)} · <button class="signout" id="signout">Sign out</button></div>`;
 }
+document.addEventListener('click', async (e) => {
+  if (e.target.id !== 'signout') return;
+  await fetch('/api/logout', { method: 'POST' }).catch(() => {});
+  location.replace('/login.html');
+});
 view.addEventListener('click', (e) => { const r = e.target.closest('tr[data-href]'); if (r) location.hash = r.dataset.href; });
 window.addEventListener('hashchange', route);
 
